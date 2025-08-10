@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Profile - ARIAS Attendance System</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="navigation.css">
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f5f7fa;
+      color: #1a237e;
+      padding-bottom: 80px; /* Space for bottom navigation */
+    }
+    .header {
+      background-color: #0d47a1;
+      color: white;
+      padding: 20px;
+      text-align: left;
+      position: relative;
+    }
+    .header .user-info {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+    .header .avatar {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background-color: white;
+      color: #0d47a1;
+      font-weight: bold;
+      font-size: 24px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    .header .user-details {
+      flex-grow: 1;
+    }
+    .header .user-name {
+      font-weight: 700;
+      font-size: 20px;
+      margin: 0;
+    }
+    .header .user-phone {
+      font-size: 14px;
+      color: #9fa8da;
+      margin: 2px 0 0 0;
+    }
+    .header .verified {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 14px;
+      color: #bbdefb;
+      margin-top: 5px;
+    }
+    .header .verified svg {
+      width: 16px;
+      height: 16px;
+      fill: #bbdefb;
+    }
+    .header .view-benefits-btn {
+      margin-top: 15px;
+      padding: 8px 20px;
+      border: 1.5px solid white;
+      border-radius: 25px;
+      background: transparent;
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+    .header .view-benefits-btn:hover {
+      background-color: rgba(255, 255, 255, 0.2);
+    }
+    .menu {
+      background-color: white;
+      margin-top: 10px;
+      padding: 10px 0;
+      box-shadow: 0 1px 3px rgb(0 0 0 / 0.1);
+    }
+    .menu-item {
+      display: flex;
+      align-items: center;
+      padding: 12px 20px;
+      font-size: 16px;
+      color: #0d47a1;
+      cursor: pointer;
+      border-bottom: 1px solid #e3e9f3;
+      -webkit-user-select: none;
+      user-select: none;
+      transition: background-color 0.2s ease;
+    }
+    .menu-item:last-child {
+      border-bottom: none;
+    }
+    .menu-item:hover {
+      background-color: #e3e9f3;
+    }
+    .menu-item svg {
+      width: 20px;
+      height: 20px;
+      margin-right: 15px;
+      fill: #0d47a1;
+      flex-shrink: 0;
+    }
+    .menu-item .arrow {
+      margin-left: auto;
+      width: 16px;
+      height: 16px;
+      fill: #9fa8da;
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="user-info">
+      <div class="avatar">RP</div>
+      <div class="user-details">
+        <p class="user-name">Robbell Punzalan</p>
+        <p class="user-phone">09122725043</p>
+        <div class="verified">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/></svg>
+          Fully Verified
+        </div>
+      </div>
+    </div>
+    <button class="view-benefits-btn">View Benefits</button>
+  </header>
+  <nav class="menu">
+    <div class="menu-item" onclick="location.href='#'">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4H20V6H4V4ZM4 10H20V12H4V10ZM4 16H14V18H4V16Z"/></svg>
+      Profile Limits
+      <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6L15 12L9 18"/></svg>
+    </div>
+    <div class="menu-item" onclick="location.href='#'">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4H20V6H4V4ZM4 10H20V12H4V10ZM4 16H14V18H4V16Z"/></svg>
+      My Linked Accounts
+      <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6L15 12L9 18"/></svg>
+    </div>
+    <div class="menu-item" onclick="location.href='#'">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4H20V6H4V4ZM4 10H20V12H4V10ZM4 16H14V18H4V16Z"/></svg>
+      My QR Codes
+      <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6L15 12L9 18"/></svg>
+    </div>
+    <div class="menu-item" onclick="location.href='#'">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/></svg>
+      Settings
+      <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6L15 12L9 18"/></svg>
+    </div>
+    <div class="menu-item" onclick="location.href='#'">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12C14.21 12 16 10.21 16 8C16 5.79 14.21 4 12 4C9.79 4 8 5.79 8 8C8 10.21 9.79 12 12 12Z"/></svg>
+      GScore
+      <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6L15 12L9 18"/></svg>
+    </div>
+    <div class="menu-item" onclick="location.href='#'">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3H21V21H3V3Z"/></svg>
+      Terms and Conditions
+      <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6L15 12L9 18"/></svg>
+    </div>
+    <div class="menu-item" onclick="location.href='#'">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L15 5L12 8L9 5L12 2Z"/></svg>
+      Privacy Choices
+      <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6L15 12L9 18"/></svg>
+    </div>
+    <div class="menu-item" onclick="location.href='#'">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4H20V20H4V4Z"/></svg>
+      Alipay+
+      <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6L15 12L9 18"/></svg>
+    </div>
+  </nav>
+  <nav class="bottom-nav">
+    <a href="index.html" title="Home" class="animated">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+      Home
+    </a>
+    <a href="attendance.html" title="Attendance" class="animated">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM7 17l-3-3 1.41-1.41L7 14.17l7.59-7.59L16 8l-9 9z"/></svg>
+      Attendance
+    </a>
+    <a href="students.html" title="Students" class="animated">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+      Students
+    </a>
+    <a href="profile.html" title="Profile" class="animated">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M12 14c-4 0-8 2-8 4v2h16v-2c0-2-4-4-8-4z"/></svg>
+      Profile
+    </a>
+  </nav>
+</body>
+</html>

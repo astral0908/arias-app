@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Registered Students</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="navigation.css">
+  <style>
+    body {
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+      padding: 20px;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      padding-bottom: 80px; /* Space for bottom navigation */
+    }
+    .container {
+      max-width: 720px;
+      margin: 30px auto;
+      background: white;
+      border-radius: 15px;
+      padding: 30px;
+      box-shadow: 0 5px 25px rgba(0, 0, 0, 0.08);
+      border: 1px solid rgba(0, 0, 0, 0.05);
+    }
+    nav.navbar {
+      margin-bottom: 20px;
+    }
+    .nav-link.active {
+      font-weight: 600;
+      color: #0d6efd !important;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    th, td {
+      padding: 12px 15px;
+      border-bottom: 1px solid #ddd;
+      text-align: left;
+    }
+    th {
+      background-color: #0d6efd;
+      color: white;
+      border-radius: 8px 8px 0 0;
+    }
+    tr:hover {
+      background-color: #f1f1f1;
+    }
+    .no-data {
+      text-align: center;
+      padding: 20px;
+      color: #777;
+      font-style: italic;
+    }
+    .face-status {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+    .face-status.recognized {
+      background-color: #d4edda;
+      color: #155724;
+    }
+    .face-status.not-recognized {
+      background-color: #f8d7da;
+      color: #721c24;
+    }
+  </style>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <style>
+    /* Responsive styles */
+    @media (max-width: 768px) {
+      .container {
+        max-width: 100%;
+        margin: 10px;
+        padding: 15px;
+      }
+      table, thead, tbody, th, td, tr {
+        display: block;
+        width: 100%;
+      }
+      thead tr {
+        display: none;
+      }
+      tbody tr {
+        margin-bottom: 15px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        padding: 10px;
+      }
+      tbody tr td {
+        text-align: right;
+        padding-left: 50%;
+        position: relative;
+      }
+      tbody tr td::before {
+        content: attr(data-label);
+        position: absolute;
+        left: 15px;
+        width: 45%;
+        padding-left: 15px;
+        font-weight: 600;
+        text-align: left;
+      }
+      tbody tr td img {
+        width: 100%;
+        height: auto;
+        border-radius: 8px;
+        margin-bottom: 10px;
+      }
+      tbody tr td:last-child {
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2 class="mb-4" style="color: #2c3e50; font-weight: 600;">Registered Students</h2>
+    <div class="mb-3">
+      <input type="file" id="excelFile" accept=".xlsx, .xls" style="display: none;">
+      <button id="importBtn" class="btn btn-success me-2">Import from Excel</button>
+      <button id="exportBtn" class="btn btn-primary me-2">Export to Excel</button>
+      <button id="deleteAllBtn" class="btn btn-danger">Delete All</button>
+    </div>
+    <div id="studentsContainer"></div>
+  </div>
+
+  <nav class="bottom-nav">
+    <a href="index.html" title="Home" class="animated">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+      Home
+    </a>
+    <a href="attendance.html" title="Attendance" class="animated">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM7 17l-3-3 1.41-1.41L7 14.17l7.59-7.59L16 8l-9 9z"/></svg>
+      Attendance
+    </a>
+    <a href="students.html" title="Students" class="animated">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+      Students
+    </a>
+    <a href="profile.html" title="Profile" class="animated">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M12 14c-4 0-8 2-8 4v2h16v-2c0-2-4-4-8-4z"/></svg>
+      Profile
+    </a>
+  </nav>
+
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script>
+    function loadStudents() {
+      const studentsContainer = document.getElementById('studentsContainer');
+      const students = JSON.parse(localStorage.getItem('students')) || [];
+      const attendanceRecords = JSON.parse(localStorage.getItem('attendanceRecords')) || {};
+
+      if (students.length === 0) {
+        studentsContainer.innerHTML = '<p class="no-data">No students registered yet.</p>';
+        return;
+      }
+
+      let tableHTML = '<table class="table table-striped table-hover">';
+      tableHTML += '<thead><tr><th>Picture</th><th>Student Name</th><th>Student ID</th><th>Face Recognition</th><th>Attendance</th><th>Actions</th></tr></thead><tbody>';
+
+      students.forEach((student, index) => {
+        const present = attendanceRecords.hasOwnProperty(student.studentId) && attendanceRecords[student.studentId] === true ? 'Present' : 'Absent';
+        const hasDescriptor = student.descriptor && student.descriptor.length > 0;
+        const faceStatus = hasDescriptor ? 
+          '<span class="face-status recognized">Ready</span>' : 
+          '<span class="face-status not-recognized">Not Processed</span>';
+        
+        tableHTML += `<tr>
+          <td><img src="${student.imageDataUrl || ''}" alt="No Image" style="width: 60px; height: 60px; object-fit: cover; border-radius: 8px;"></td>
+          <td contenteditable="false" data-index="${index}" data-field="studentName">${student.studentName}</td>
+          <td contenteditable="false" data-index="${index}" data-field="studentId">${student.studentId}</td>
+          <td>${faceStatus}</td>
+          <td>${present}</td>
+          <td>
+            <button onclick="toggleEdit(${index})" class="btn btn-sm btn-primary">Edit</button>
+            <button onclick="saveStudent(${index})" class="btn btn-sm btn-success" disabled>Save</button>
+            <button onclick="deleteStudent(${index})" class="btn btn-sm btn-danger">Delete</button>
+          </td>
+        </tr>`;
+    });
+
+      tableHTML += '</tbody></table>';
+      studentsContainer.innerHTML = tableHTML;
+    }
+
+    function saveStudent(index) {
+      const students = JSON.parse(localStorage.getItem('students')) || [];
+      const row = document.querySelectorAll('#studentsContainer table tbody tr')[index];
+      const nameCell = row.querySelector('td[data-field="studentName"]');
+      const idCell = row.querySelector('td[data-field="studentId" ]');
+
+      students[index].studentName = nameCell.textContent.trim();
+      students[index].studentId = idCell.textContent.trim();
+
+      localStorage.setItem('students', JSON.stringify(students));
+      alert('Student information saved.');
+      loadStudents();
+    }
+
+    function deleteStudent(index) {
+      let students = JSON.parse(localStorage.getItem('students')) || [];
+      const studentId = students[index].studentId;
+
+      students.splice(index, 1);
+      localStorage.setItem('students', JSON.stringify(students));
+
+      // Also remove attendance record if exists
+      let attendanceRecords = JSON.parse(localStorage.getItem('attendanceRecords')) || {};
+      if (attendanceRecords[studentId]) {
+        delete attendanceRecords[studentId];
+        localStorage.setItem('attendanceRecords', JSON.stringify(attendanceRecords));
+      }
+
+      alert('Student deleted.');
+      loadStudents();
+    }
+
+    function toggleEdit(index) {
+      const row = document.querySelectorAll('#studentsContainer table tbody tr')[index];
+      const nameCell = row.querySelector('td[data-field="studentName"]');
+      const idCell = row.querySelector('td[data-field="studentId"]');
+      const saveBtn = row.querySelector('button.btn-success');
+      const editBtn = row.querySelector('button.btn-primary');
+
+      if (nameCell.isContentEditable) {
+        // Disable editing
+        nameCell.contentEditable = 'false';
+        idCell.contentEditable = 'false';
+        saveBtn.disabled = true;
+        editBtn.textContent = 'Edit';
+      } else {
+        // Enable editing
+        nameCell.contentEditable = 'true';
+        idCell.contentEditable = 'true';
+        saveBtn.disabled = false;
+        editBtn.textContent = 'Cancel';
+      }
+    }
+
+    // Import students from Excel file
+    function importStudentsFromFile(file) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const data = new Uint8Array(e.target.result);
+        const workbook = XLSX.read(data, {type: 'array'});
+        
+        // Get the first worksheet
+        const worksheetName = workbook.SheetNames[0];
+        const worksheet = workbook.Sheets[worksheetName];
+        
+        // Convert to JSON
+        const jsonData = XLSX.utils.sheet_to_json(worksheet);
+        
+        // Get existing students
+        let students = JSON.parse(localStorage.getItem('students')) || [];
+        let attendanceRecords = JSON.parse(localStorage.getItem('attendanceRecords')) || {};
+        
+        // Process imported data
+        jsonData.forEach(row => {
+          // Check if student already exists
+          const existingStudentIndex = students.findIndex(s => s.studentId === row['Student ID']);
+          
+          if (existingStudentIndex === -1) {
+            // Add new student
+            const newStudent = {
+              studentName: row['Student Name'] || '',
+              studentId: row['Student ID'] || '',
+              email: row['Email'] || '',
+              imageDataUrl: row['Image URL'] || '', // If provided
+              descriptor: null // Will be computed during registration
+            };
+            
+            students.push(newStudent);
+            
+            // Set attendance status
+            if (row['Attendance'] === 'Present') {
+              attendanceRecords[newStudent.studentId] = true;
+            } else if (row['Attendance'] === 'Absent') {
+              attendanceRecords[newStudent.studentId] = false;
+            }
+          } else {
+            // Update existing student
+            students[existingStudentIndex].studentName = row['Student Name'] || students[existingStudentIndex].studentName;
+            students[existingStudentIndex].email = row['Email'] || students[existingStudentIndex].email;
+            
+            // Update attendance status
+            if (row['Attendance'] === 'Present') {
+              attendanceRecords[students[existingStudentIndex].studentId] = true;
+            } else if (row['Attendance'] === 'Absent') {
+              attendanceRecords[students[existingStudentIndex].studentId] = false;
+            }
+          }
+        });
+        
+        // Save to localStorage
+        localStorage.setItem('students', JSON.stringify(students));
+        localStorage.setItem('attendanceRecords', JSON.stringify(attendanceRecords));
+        
+        // Reload the student list
+        loadStudents();
+        alert('Students imported successfully!');
+      };
+      
+      reader.readAsArrayBuffer(file);
+    }
+
+    // Export students to Excel file
+    function exportStudentsToExcel() {
+      // Get students and attendance records
+      const students = JSON.parse(localStorage.getItem('students')) || [];
+      const attendanceRecords = JSON.parse(localStorage.getItem('attendanceRecords')) || {};
+      
+      // Prepare data for export
+      const exportData = students.map(student => {
+        const present = attendanceRecords.hasOwnProperty(student.studentId) && attendanceRecords[student.studentId] === true;
+        return {
+          'Student Name': student.studentName,
+          'Student ID': student.studentId,
+          'Email': student.email || '',
+          'Attendance': present ? 'Present' : 'Absent',
+          'Image URL': student.imageDataUrl || ''
+        };
+      });
+      
+      // Create worksheet
+      const worksheet = XLSX.utils.json_to_sheet(exportData);
+      
+      // Create workbook
+      const workbook = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(workbook, worksheet, 'Students');
+      
+      // Export to file
+      XLSX.writeFile(workbook, 'student_attendance.xlsx');
+    }
+
+    // Set up event listeners
+    window.addEventListener('DOMContentLoaded', () => {
+      loadStudents();
+      
+      // Set up import button
+      document.getElementById('importBtn').addEventListener('click', () => {
+        document.getElementById('excelFile').click();
+      });
+      
+      // Set up file input change event
+      document.getElementById('excelFile').addEventListener('change', (event) => {
+        const file = event.target.files[0];
+        if (file) {
+          importStudentsFromFile(file);
+        }
+        // Reset file input
+        event.target.value = '';
+      });
+      
+    // Set up export button
+    document.getElementById('exportBtn').addEventListener('click', exportStudentsToExcel);
+
+    // Set up delete all button
+    document.getElementById('deleteAllBtn').addEventListener('click', () => {
+      if (confirm('Are you sure you want to delete all students and attendance records? This action cannot be undone.')) {
+        localStorage.removeItem('students');
+        localStorage.removeItem('attendanceRecords');
+        loadStudents();
+        alert('All student records and attendance data have been deleted.');
+      }
+    });
+  });
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

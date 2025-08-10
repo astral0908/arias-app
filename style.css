@@ -1,0 +1,177 @@
+/* Common styles for register.html, camera.html, and students.html */
+
+body {
+  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  padding: 20px;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  padding-bottom: 80px; /* Add space for bottom navigation */
+}
+
+.container {
+  max-width: 520px;
+  margin: 30px auto;
+  background: white;
+  border-radius: 15px;
+  padding: 30px;
+  box-shadow: 0 5px 25px rgba(0, 0, 0, 0.08);
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  position: relative;
+}
+
+h2 {
+  color: #2c3e50;
+  font-weight: 600;
+  animation: fadeIn 0.8s ease-out forwards;
+  margin-bottom: 20px;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+video {
+  width: 100%;
+  max-width: 100%;
+  border: none;
+  margin: 20px auto;
+  border-radius: 12px;
+  display: block;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+  transform: scaleX(-1); /* mirror video */
+  max-height: 400px;
+}
+
+canvas {
+  position: absolute;
+  top: 30px;
+  left: 0;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+  transform: scaleX(-1); /* mirror canvas to align with video */
+}
+
+input {
+  margin: 12px 0;
+  padding: 12px 15px;
+  width: 100%;
+  max-width: 100%;
+  border-radius: 8px;
+  border: 2px solid #e0e0e0;
+  font-size: 16px;
+  transition: all 0.3s;
+}
+
+input:focus {
+  border-color: #0d6efd;
+  box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.1);
+}
+
+.btn {
+  margin: 8px 6px;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-weight: 500;
+  transition: all 0.2s;
+}
+
+.btn-primary {
+  background: #0d6efd;
+  border: none;
+}
+
+.btn-primary:hover {
+  background: #0b5ed7;
+  transform: translateY(-1px);
+}
+
+.btn-secondary {
+  background: #6c757d;
+  border: none;
+  color: white;
+}
+
+.btn-secondary:hover {
+  background: #5a6268;
+  transform: translateY(-1px);
+}
+
+nav.navbar {
+  margin-bottom: 20px;
+}
+
+.nav-link.active {
+  font-weight: 600;
+  color: #0d6efd !important;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th, td {
+  padding: 12px 15px;
+  border-bottom: 1px solid #ddd;
+  text-align: left;
+}
+
+th {
+  background-color: #0d6efd;
+  color: white;
+  border-radius: 8px 8px 0 0;
+}
+
+tr:hover {
+  background-color: #f1f1f1;
+}
+
+.no-data {
+  text-align: center;
+  padding: 20px;
+  color: #777;
+  font-style: italic;
+}
+
+#status {
+  font-weight: 600;
+  color: #2c3e50;
+  margin-bottom: 10px;
+}
+
+#attendanceList {
+  list-style: none;
+  padding-left: 0;
+  max-height: 200px;
+  overflow-y: auto;
+  border-top: 1px solid #ddd;
+  margin-top: 10px;
+}
+
+#attendanceList li {
+  padding: 6px 0;
+  border-bottom: 1px solid #eee;
+}
+
+img {
+  width: 60px;
+  height: 60px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+/* Loading spinner styles */
+.spinner {
+  margin: 0 auto 10px auto;
+  width: 40px;
+  height: 40px;
+  border: 4px solid #0d6efd;
+  border-top: 4px solid transparent;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
