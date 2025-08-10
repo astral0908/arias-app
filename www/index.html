@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OpenCV Face Recognition</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            text-align: center;
+            max-width: 400px;
+            width: 100%;
+        }
+        
+        .title {
+            color: #2c3e50;
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 30px;
+        }
+        
+        .icon-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 20px 40px;
+            margin: 10px;
+            border-radius: 50px;
+            font-size: 18px;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .icon-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+        
+        .icon {
+            font-size: 24px;
+        }
+        
+        .description {
+            color: #666;
+            margin: 20px 0;
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="title">OpenCV Face Recognition System</h1>
+        <p class="description">Click the button below to launch the Python-based face recognition application</p>
+        
+        <button class="icon-button" onclick="launchFaceRecognition()">
+            <span class="icon">🤖</span>
+            Launch Face Recognition App
+        </button>
+        
+        <button class="icon-button" onclick="launchWebRecognition()">
+            <span class="icon">🌐</span>
+            Open Web Recognition
+        </button>
+    </div>
+
+    <script>
+        function launchFaceRecognition() {
+            // This will open the Python application
+            window.location.href = 'face_recognition_app.py';
+            // In a real deployment, this would trigger the Python app
+            alert('Launching Python Face Recognition App...\n\nRun: python face_recognition_app.py');
+        }
+        
+        function launchWebRecognition() {
+            window.location.href = 'opencv-camera.html';
+        }
+    </script>
+</body>
+</html>

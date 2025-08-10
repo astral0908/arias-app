@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Attendance Monitoring</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="navigation.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+  <script defer src="faceUtils.js"></script>
+  <style>
+    body {
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+      padding: 20px;
+      padding-bottom: 80px; /* Space for bottom navigation */
+    }
+    .container {
+      max-width: 520px;
+      margin: 30px auto;
+      background: white;
+      border-radius: 15px;
+      padding: 30px;
+      box-shadow: 0 5px 25px rgba(0, 0, 0, 0.08);
+      border: 1px solid rgba(0, 0, 0, 0.05);
+      position: relative;
+    }
+    h2 {
+      color: #2c3e50;
+      font-weight: 600;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+    video {
+      width: 100%;
+      max-height: 400px;
+      border-radius: 12px;
+      display: block;
+      margin: 0 auto 20px auto;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+      position: relative;
+      z-index: 1;
+    }
+    canvas {
+      position: absolute;
+      top: 30px;
+      left: 0;
+      width: 100%;
+      height: auto;
+      pointer-events: none;
+      z-index: 2;
+    }
+    #status {
+      font-weight: 600;
+      color: #2c3e50;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+    ul {
+      list-style: none;
+      padding-left: 0;
+      max-height: 400px;
+      overflow-y: auto;
+      border-top: 1px solid #ddd;
+    }
+    li {
+      padding: 10px 0;
+      border-bottom: 1px solid #eee;
+      font-weight: 500;
+    }
+    .present {
+      color: green;
+    }
+    .absent {
+      color: red;
+    }
+    nav.navbar {
+      margin-bottom: 20px;
+    }
+    .face-tracker {
+      position: absolute;
+      border: 2px solid #00ff00;
+      border-radius: 8px;
+      box-shadow: 0 0 10px rgba(0, 255, 0, 0.5);
+      pointer-events: none;
+    }
+    .tracker-label {
+      position: absolute;
+      top: -20px;
+      left: 0;
+      background: rgba(0, 255, 0, 0.8);
+      color: white;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+    .performance-info {
+      margin-top: 10px;
+      font-size: 12px;
+      color: #666;
+      text-align: center;
+    }
+    .no-camera {
+      text-align: center;
+      padding: 20px;
+      color: #666;
+    }
+    .btn-container {
+      display: flex;
+      gap: 10px;
+      margin-top: 15px;
+    }
+    .btn-container button {
+      flex: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Attendance Monitoring</h2>
+    <div id="camera-container">
+      <div class="no-camera" id="noCameraMessage">
+        <p>Camera will appear here when loaded</p>
+        <p id="status">Initializing...</p>
+      </div>
+      <video id="video" autoplay muted playsinline style="display: none;"></video>
+      <canvas id="overlay"></canvas>
+      <div id="tracker-container" style="position: relative;"></div>
+    </div>
+    <ul id="attendanceList"></ul>
+    <div class="performance-info" id="performance-info">Initializing...</div>
+    <div class="btn-container">
+      <button class="btn btn-secondary" onclick="location.href='index.html'">Back</button>
+      <button class="btn btn-primary" id="refreshBtn">Refresh</button>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <a href="index.html" title="Home" class="animated">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+      Home
+    </a>
+    <a href="attendance.html" title="Attendance" class="animated">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM7 17l-3-3 1.41-1.41L7 14.17l7.59-7.59L16 8l-9 9z"/></svg>
+      Attendance
+    </a>
+    <a href="students.html" title="Students" class="animated">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2-4-4-8-4z"/></svg>
+      Students
+    </a>
+    <a href="profile.html" title="Profile" class="animated">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M12 14c-4 0-8 2-8 4v2h16v-2c0-2-4-4-8-4z"/></svg>
+      Profile
+    </a>
+  </nav>
+
+  <script>
+    // DOM elements
+    const video = document.getElementById('video');
+    const canvas = document.getElementById('overlay');
+    const status = document.getElementById('status');
+    const attendanceList = document.getElementById('attendanceList');
+    const noCameraMessage = document.getElementById('noCameraMessage');
+    const trackerContainer = document.getElementById('tracker-container');
+    const refreshBtn = document.getElementById('refreshBtn');
+    
+    // State variables
+    let labeledDescriptors = [];
+    let faceMatcher;
+    let attendanceRecords = {};
+    let detectionStats = {
+      totalDetections: 0,
+      recognizedFaces: 0,
+      processingTime: 0
+    };
+    let lastDetectionTime = 0;
+    const detectionInterval = 300; // 300ms between detections
+
+    // Initialize the page
+    async function init() {
+      try {
+        // Load face recognition models
+        status.innerText = 'Loading face recognition models...';
+        await faceUtils.loadModels();
+        status.innerText = 'Models loaded.';
+        
+        // Load attendance records and students
+        loadAttendanceRecords();
+        const students = getRegisteredStudents();
+        
+        if (!students || students.length === 0) {
+          status.innerText = 'No registered students found. Please register students first.';
+          return;
+        }
+        
+        // Compute descriptors for students who don't have them
+        await computeStudentDescriptors(students);
+        
+        // Recreate students array with updated descriptors
+        const updatedStudents = getRegisteredStudents();
+        console.log('Updated students after computing descriptors:', updatedStudents);
+        
+        // Filter out students without descriptors
+        const validStudents = updatedStudents.filter(student => student.descriptor && student.descriptor.length > 0);
+        
+        if (validStudents.length === 0) {
+          status.innerText = 'No valid face descriptors found for registered students.';
+          return;
+        }
+        
+        labeledDescriptors = faceUtils.createLabeledDescriptors(validStudents);
+        faceMatcher = new faceapi.FaceMatcher(labeledDescriptors, 0.5);
+        
+        updateAttendanceListUI();
+        
+        // Start camera
+        await startVideo();
+        video.addEventListener('play', onPlay);
+        video.style.display = 'block';
+        noCameraMessage.style.display = 'none';
+        
+        status.innerText = 'Camera ready. Detecting faces...';
+      } catch (error) {
+        console.error('Error initializing:', error);
+        status.innerText = 'Error initializing: ' + error.message;
+      }
+    }
+    
+    // Get registered students from localStorage
+    function getRegisteredStudents() {
+      const students = JSON.parse(localStorage.getItem('students')) || [];
+      return students;
+    }
+    
+    // Load attendance records from localStorage
+    function loadAttendanceRecords() {
+      attendanceRecords = JSON.parse(localStorage.getItem('attendanceRecords')) || {};
+    }
+    
+    // Save attendance records to localStorage
+    function saveAttendanceRecords() {
+      localStorage.setItem('attendanceRecords', JSON.stringify(attendanceRecords));
+    }
+    
+    // Update attendance list UI
+    function updateAttendanceListUI() {
+      attendanceList.innerHTML = '';
+      const students = getRegisteredStudents();
+      students.forEach(student => {
+        const present = attendanceRecords[student.studentId] ? 'Present' : 'Absent';
+        const li = document.createElement('li');
+        li.textContent = `${student.studentName} (${student.studentId}): ${present}`;
+        li.className = attendanceRecords[student.studentId] ? 'present' : 'absent';
+        attendanceList.appendChild(li);
+      });
+      
+      // Update performance info
+      const performanceInfo = document.getElementById('performance-info');
+      if (performanceInfo) {
+        performanceInfo.textContent = `Detections: ${detectionStats.totalDetections}, Recognized: ${detectionStats.recognizedFaces}, Avg. Processing: ${detectionStats.processingTime.toFixed(2)}ms`;
+      }
+    }
+    
+    // Compute face descriptors for students who don't have them
+    async function computeStudentDescriptors(students) {
+      status.innerText = 'Computing face descriptors for registered students...';
+      
+      for (let i = 0; i < students.length; i++) {
+        const student = students[i];
+        // If student doesn't have a descriptor, compute it from their image
+        if (!student.descriptor && student.imageDataUrl) {
+          try {
+            const descriptor = await faceUtils.computeFaceDescriptor(student.imageDataUrl);
+            if (descriptor) {
+              student.descriptor = descriptor;
+              // Update in localStorage
+              const updatedStudents = JSON.parse(localStorage.getItem('students')) || [];
+              const studentIndex = updatedStudents.findIndex(s => s.studentId === student.studentId);
+              if (studentIndex !== -1) {
+                updatedStudents[studentIndex] = student;
+                localStorage.setItem('students', JSON.stringify(updatedStudents));
+              }
+            }
+          } catch (error) {
+            console.error(`Error computing descriptor for student ${student.studentId}:`, error);
+          }
+        }
+      }
+      
+      status.innerText = 'Face descriptors computed.';
+    }
+    
+    // Start video stream
+    async function startVideo() {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ 
+          video: { 
+            facingMode: 'user',
+            width: { ideal: 640 },
+            height: { ideal: 480 }
+          } 
+        });
+        video.srcObject = stream;
+      } catch (err) {
+        alert('Camera access denied or unavailable.');
+        console.error(err);
+        status.innerText = 'Camera access denied or unavailable.';
+      }
+    }
+    
+    // Create a face tracker element
+    function createFaceTracker(id, box, label) {
+      const tracker = document.createElement('div');
+      tracker.className = 'face-tracker';
+      tracker.id = `tracker-${id}`;
+      tracker.style.width = `${box.width}px`;
+      tracker.style.height = `${box.height}px`;
+      tracker.style.left = `${box.x}px`;
+      tracker.style.top = `${box.y}px`;
+      
+      const trackerLabel = document.createElement('div');
+      trackerLabel.className = 'tracker-label';
+      trackerLabel.textContent = label;
+      tracker.appendChild(trackerLabel);
+      
+      return tracker;
+    }
+    
+    // Update face trackers in the UI
+    function updateFaceTrackers(detections) {
+      // Clear existing trackers
+      trackerContainer.innerHTML = '';
+      
+      detections.forEach((detection, index) => {
+        const box = detection.detection.box;
+        let label = 'Detecting...';
+        
+        if (faceMatcher) {
+          const bestMatch = faceMatcher.findBestMatch(detection.descriptor);
+          if (bestMatch.label !== 'unknown') {
+            // Find student name by studentId (bestMatch.label)
+            const students = JSON.parse(localStorage.getItem('students')) || [];
+            const matchedStudent = students.find(s => s.studentId === bestMatch.label);
+            if (matchedStudent) {
+              label = `${matchedStudent.studentName} (${matchedStudent.studentId})`;
+            } else {
+              label = bestMatch.label;
+            }
+          } else {
+            label = 'Unknown';
+          }
+        }
+        
+        const tracker = createFaceTracker(index, box, label);
+        tracker.style.position = 'absolute';
+        tracker.style.border = '2px solid #00ff00';
+        tracker.style.borderRadius = '8px';
+        tracker.style.boxShadow = '0 0 10px rgba(0, 255, 0, 0.5)';
+        tracker.style.pointerEvents = 'none';
+        tracker.style.zIndex = '10';
+        
+        const trackerLabel = tracker.querySelector('.tracker-label');
+        if (trackerLabel) {
+          trackerLabel.style.position = 'absolute';
+          trackerLabel.style.top = '-20px';
+          trackerLabel.style.left = '0';
+          trackerLabel.style.background = 'rgba(0, 255, 0, 0.8)';
+          trackerLabel.style.color = 'white';
+          trackerLabel.style.padding = '2px 6px';
+          trackerLabel.style.borderRadius = '4px';
+          trackerLabel.style.fontSize = '12px';
+          trackerLabel.style.fontWeight = 'bold';
+          trackerLabel.style.zIndex = '11';
+        }
+        
+        trackerContainer.appendChild(tracker);
+      });
+    }
+    
+    // Main face detection loop
+    async function onPlay() {
+      if (video.paused || video.ended) {
+        return requestAnimationFrame(onPlay);
+      }
+      
+      const now = Date.now();
+      if (now - lastDetectionTime < detectionInterval) {
+        return requestAnimationFrame(onPlay);
+      }
+      lastDetectionTime = now;
+      
+      const startTime = performance.now();
+      
+      // Use SSD MobileNet instead of TinyFaceDetector for better accuracy with multiple faces
+      const detections = await faceapi.detectAllFaces(video, new faceapi.SsdMobilenetv1Options({ minConfidence: 0.5 }))
+        .withFaceLandmarks()
+        .withFaceDescriptors();
+      
+      detectionStats.totalDetections += detections.length;
+      detectionStats.processingTime = (detectionStats.processingTime + (performance.now() - startTime)) / 2;
+      
+      // Update canvas for drawing
+      const ctx = canvas.getContext('2d');
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      
+      if (detections.length > 0 && faceMatcher) {
+        const resizedDetections = faceapi.resizeResults(detections, { width: canvas.width, height: canvas.height });
+        
+        let attendanceUpdated = false;
+        let recognizedCount = 0;
+        
+        // Update face trackers in the UI
+        updateFaceTrackers(resizedDetections);
+        
+        resizedDetections.forEach(detection => {
+          const bestMatch = faceMatcher.findBestMatch(detection.descriptor);
+          
+          // Draw bounding box on canvas as backup
+          const box = detection.detection.box;
+          let labelText = bestMatch.label;
+          
+          if (bestMatch.label !== 'unknown') {
+            // Find student name by studentId
+            const students = JSON.parse(localStorage.getItem('students')) || [];
+            const matchedStudent = students.find(s => s.studentId === bestMatch.label);
+            if (matchedStudent) {
+              labelText = `${matchedStudent.studentName} (${matchedStudent.studentId})`;
+            }
+          }
+          
+          ctx.strokeStyle = bestMatch.label !== 'unknown' ? '#00ff00' : '#ff0000';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(box.x, box.y, box.width, box.height);
+          
+          ctx.fillStyle = bestMatch.label !== 'unknown' ? '#00ff00' : '#ff0000';
+          ctx.font = '16px Arial';
+          ctx.fillText(labelText, box.x, box.y - 10);
+          
+          if (bestMatch.label !== 'unknown') {
+            recognizedCount++;
+            if (!attendanceRecords[bestMatch.label]) {
+              attendanceRecords[bestMatch.label] = true;
+              attendanceUpdated = true;
+            }
+          }
+        });
+        
+        detectionStats.recognizedFaces += recognizedCount;
+        
+        if (attendanceUpdated) {
+          saveAttendanceRecords();
+          updateAttendanceListUI();
+        }
+        
+        status.innerText = `Detected ${detections.length} face(s), ${recognizedCount} recognized`;
+      } else {
+        // Clear trackers when no faces detected
+        trackerContainer.innerHTML = '';
+        status.innerText = 'No faces detected';
+      }
+      
+      requestAnimationFrame(onPlay);
+    }
+    
+    // Refresh button event listener
+    refreshBtn.addEventListener('click', () => {
+      updateAttendanceListUI();
+      status.innerText = 'Attendance list refreshed';
+    });
+    
+    // Initialize when DOM is loaded
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
